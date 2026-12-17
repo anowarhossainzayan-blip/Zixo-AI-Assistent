@@ -499,7 +499,7 @@
     const STORAGE_KEY = "zixo_ai_sessions_v1";
     const SUB_STORAGE_KEY = "zixo_ai_subscription_v1";
     const MEMORY_STORAGE_KEY = "zixo_ai_memories_v1";
-
+    const DEFAULT_API_KEY = "AQ.Ab8RN6JnK3j7IPfQUEcqPuVUFoC290y2TnmI_y69FXK3HGd7qg";
     const messagesContainerEl = document.getElementById("messagesContainer");
     const welcomeBlockEl = document.getElementById("welcomeBlock");
     const chatFormEl = document.getElementById("chatForm");
@@ -1103,7 +1103,7 @@
       contents.push({ role: "user", parts: currentParts });
 
       const modelInfo = MODEL_META[state.model] || MODEL_META.auto;
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(DEFAULT_API_KEY)}`;
 
       const body = {
         systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
