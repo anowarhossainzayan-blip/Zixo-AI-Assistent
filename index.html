@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zixo Ai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Glowing rounded composer wrapper */
+    .composer-glow {
+      position: relative;
+      border-radius: 26px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #e2e8f0, #e2e8f0);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .composer-glow.is-glowing,
+    .composer-glow:focus-within {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899, #3b82f6);
+      box-shadow: 0 12px 32px -10px rgba(139, 92, 246, 0.28);
+    }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot { animation: bounceDot 1.3s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+  </style>
+</head>
+<body class="bg-[#f8f9fc] text-slate-900 h-screen overflow-hidden flex">
+
+  <!-- Left Icon Rail -->
+  <aside class="w-14 sm:w-16 bg-white border-r border-slate-200/80 flex flex-col items-center justify-between py-4 shrink-0 z-30">
+    <div class="flex flex-col items-center gap-2">
+      <!-- New Chat -->
+      <button id="railNewChatBtn" type="button" title="New Chat" aria-label="New Chat"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+      </button>
+
+      <!-- Search -->
+      <button id="railSearchBtn" type="button" title="Search Chats" aria-label="Search Chats"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </button>
+
+      <!-- Workspace Tools -->
+      <button id="railAppsBtn" type="button" title="Workspace Tools" aria-label="Workspace Tools"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="7" height="7" x="3" y="3" rx="1.5"></rect>
+          <rect width="7" height="7" x="14" y="3" rx="1.5"></rect>
+          <rect width="7" height="7" x="14" y="14" rx="1.5"></rect>
+          <rect width="7" height="7" x="3" y="14" rx="1.5"></rect>
+        </svg>
+      </button>
+
+      <!-- History -->
+      <button id="railHistoryBtn" type="button" title="History" aria-label="History"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+      </button>
+
+      <!-- Saved Memory -->
+      <button id="railMemoryBtn" type="button" title="Saved Memory" aria-label="Saved Memory"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Settings -->
+    <div class="relative flex flex-col items-center gap-2">
+      <button id="settingsToggleBtn" type="button" title="Power Level Settings" aria-label="Power Level Settings"
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+        </svg>
+      </button>
+
+      <!-- Settings Power Level Popover -->
+      <div id="powerPopover" class="hidden absolute bottom-12 left-full ml-3 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 z-50">
+        <div class="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Power Level</div>
+        <div id="settingsPowerList" class="space-y-0.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-out Drawer -->
+  <div id="railDrawer" class="hidden w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20">
+    <div class="h-14 px-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 id="railDrawerTitle" class="text-sm font-semibold text-slate-800">Panel</h2>
+      <button id="closeDrawerBtn" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">×</button>
+    </div>
+    <div id="railDrawerBody" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2"></div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col min-w-0 h-screen">
+    <!-- Minimal Header -->
+    <header class="h-14 px-5 flex items-center justify-between border-b border-slate-200/70 bg-white/80 backdrop-blur-sm shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1 class="text-sm font-semibold tracking-tight text-slate-900 shrink-0">Zixo Ai</h1>
+        <span id="headerModelBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100 shrink-0">ZN 6.6 · High</span>
+        <span id="planStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 shrink-0">Free · 0/10</span>
+        <span id="liveClockBadge" class="hidden md:inline-flex text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100 truncate"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerUpgradeBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-violet-600 hover:bg-violet-500 text-white transition">Upgrade</button>
+        <div id="notificationBanner" class="hidden text-xs px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"></div>
+      </div>
+    </header>
+
+    <!-- Messages Feed -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-6 py-8 space-y-5 max-w-3xl w-full mx-auto">
+      <div id="welcomeBlock" class="text-center py-20 select-none">
+        <p class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800">I'm Zixo Ai. What can i help you?</p>
+      </div>
+    </div>
+
+    <!-- Bottom Composer -->
+    <div class="px-4 sm:px-6 pb-5 pt-2 max-w-3xl w-full mx-auto shrink-0">
+      <!-- Limit Reached Upgrade Bar -->
+      <div id="limitReachedBar" class="hidden mb-2.5 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3 text-xs">
+        <span class="text-amber-900 font-medium">10-message Free limit reached. Upgrade your plan to continue chatting &amp; building code.</span>
+        <button id="limitUpgradeBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-semibold transition">Upgrade</button>
+      </div>
+
+      <form id="chatForm" class="w-full">
+        <div id="composerGlowWrapper" class="composer-glow">
+          <div class="bg-white rounded-[24.5px] px-4 pt-3 pb-2.5 space-y-2">
+            <!-- Input Row -->
+            <textarea
+              id="userInput"
+              rows="1"
+              placeholder="Ask Zixo Ai anything..."
+              class="w-full resize-none bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none leading-relaxed max-h-40 custom-scrollbar px-1"
+            ></textarea>
+
+            <!-- Attached Image Preview -->
+            <div id="attachedPreview" class="hidden flex items-center gap-2 px-1">
+              <div class="relative inline-flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl p-1.5 pr-3">
+                <img id="attachedImgEl" src="" alt="Attached" class="w-9 h-9 rounded-lg object-cover" />
+                <span id="attachedFileName" class="text-[11px] font-medium text-slate-700 max-w-[140px] truncate"></span>
+                <button type="button" id="removeAttachBtn" class="ml-1 text-slate-400 hover:text-rose-600 text-sm font-bold leading-none">×</button>
+              </div>
+            </div>
+
+            <!-- Toolbar Row -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <!-- Left Controls -->
+              <div class="flex items-center gap-1.5 relative">
+                <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
+
+                <button
+                  type="button"
+                  id="attachBtn"
+                  title="Modes & Attachments"
+                  aria-label="Modes & Attachments"
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"></path>
+                    <path d="M5 12h14"></path>
+                  </svg>
+                </button>
+
+                <!-- + Menu Popover -->
+                <div
+                  id="plusMenuPopover"
+                  class="hidden absolute bottom-full left-0 mb-2 z-40 w-52 bg-white border border-slate-200/90 rounded-2xl shadow-[0_18px_45px_-12px_rgba(15,23,42,0.18)] p-1.5 space-y-0.5 text-xs"
+                >
+                  <div class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Add &amp; Modes</div>
+                  <button type="button" data-action="upload-image" class="plus-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                      <circle cx="9" cy="9" r="2"></circle>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                    </svg>
+                    <span>Upload Photo</span>
+                  </button>
+                  <button type="button" data-action="mode-canvas" class="plus-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="14" x="3" y="5" rx="2"></rect>
+                      <path d="M8 9h8"></path>
+                      <path d="M8 13h5"></path>
+                    </svg>
+                    <span>Canvas Mode</span>
+                  </button>
+                  <button type="button" data-action="mode-master-code" class="plus-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="16 18 22 12 16 6"></polyline>
+                      <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span>Master Code</span>
+                  </button>
+                  <button type="button" data-action="mode-image" class="plus-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3v3"></path><path d="M12 18v3"></path>
+                      <path d="m4.9 4.9 2.1 2.1"></path><path d="m17 17 2.1 2.1"></path>
+                      <path d="M3 12h3"></path><path d="M18 12h3"></path>
+                      <path d="m4.9 19.1 2.1-2.1"></path><path d="m17 7 2.1-2.1"></path>
+                    </svg>
+                    <span>Create Image</span>
+                  </button>
+                  <button type="button" data-action="mode-music" class="plus-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 18V5l12-2v13"></path>
+                      <circle cx="6" cy="18" r="3"></circle>
+                      <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                    <span>Create Music</span>
+                  </button>
+                </div>
+
+                <!-- Active Mode Pill -->
+                <button
+                  type="button"
+                  id="activeModePill"
+                  class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-violet-100 text-violet-700 border border-violet-200 transition"
+                >
+                  <span id="activeModePillText">Canvas</span>
+                  <span class="opacity-70 hover:opacity-100 font-bold leading-none">×</span>
+                </button>
+              </div>
+
+              <!-- Right Controls -->
+              <div class="flex items-center gap-1.5">
+                <!-- Model Selector + 2s Hover Power Menu (Above) -->
+                <div id="composerModelWrap" class="relative">
+                  <div
+                    id="composerPowerMenu"
+                    class="hidden absolute bottom-full right-0 mb-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-lg p-1 z-40"
+                  >
+                    <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Power</div>
+                    <div id="composerPowerList" class="space-y-0.5 text-xs"></div>
+                  </div>
+                  <div id="composerModelSelectorBox" class="relative inline-flex items-center">
+                    <select
+                      id="composerModeSelect"
+                      aria-label="Select Model"
+                      class="bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-medium rounded-full px-3 py-1.5 focus:outline-none cursor-pointer transition"
+                    >
+                      <option value="auto" selected>Auto</option>
+                      <option value="zn-6.6">ZN 6.6 (Pro)</option>
+                      <option value="zn-6.6-pro">ZN 6.6 Pro (Ultra)</option>
+                      <option value="zn-6.2-pro">ZN 6.2 Pro (Pro)</option>
+                      <option value="zn-5.8-fast">ZN 5.8 Fast (Pro)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Mic Button -->
+                <button
+                  type="button"
+                  id="micBtn"
+                  title="Voice Dictation"
+                  aria-label="Voice Dictation"
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" x2="12" y1="19" y2="22"></line>
+                  </svg>
+                </button>
+
+                <!-- Send Button -->
+                <button
+                  type="submit"
+                  id="sendBtn"
+                  disabled
+                  aria-label="Send Message"
+                  class="w-8 h-8 rounded-full flex items-center justify-center bg-slate-200 text-slate-400 transition disabled:cursor-not-allowed"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-3 pt-1.5 text-[11px] text-slate-400">
+          <span id="statusHint">ZN 6.6 · High reasoning</span>
+          <span id="charCount">0 chars</span>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Subscription Plan Modal -->
+  <div id="subscriptionModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Choose Your Subscription Plan</h2>
+          <p class="text-xs text-slate-500">Select a plan and click Buy to unlock higher limits and features.</p>
+        </div>
+        <button id="closeSubscriptionModalBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 text-lg leading-none">×</button>
+      </div>
+
+      <div id="planCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Free Plan -->
+        <div data-plan-card="free" class="plan-card rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-4 transition cursor-pointer">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-900">Free Plan</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">$0</span>
+            </div>
+            <p class="text-xs text-slate-500">Up to 10 messages per cycle for basic chat &amp; testing.</p>
+            <ul class="text-[11px] text-slate-600 space-y-1 pt-1">
+              <li>• 10 message limit</li>
+              <li>• Standard models</li>
+            </ul>
+          </div>
+          <button type="button" data-select-plan="free" class="select-plan-btn w-full py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Select Free</button>
+        </div>
+
+        <!-- Pro Plan -->
+        <div data-plan-card="pro" class="plan-card rounded-2xl border-2 border-violet-600 bg-violet-50/30 p-4 flex flex-col justify-between gap-4 transition cursor-pointer">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-900">Pro Plan</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">$12/mo</span>
+            </div>
+            <p class="text-xs text-slate-500">Unlimited chat &amp; code building with Pro reasoning.</p>
+            <ul class="text-[11px] text-slate-600 space-y-1 pt-1">
+              <li>• Unlimited messages</li>
+              <li>• Canvas &amp; Code builder</li>
+              <li>• ZN 6.6 &amp; ZN 6.2 Pro access</li>
+            </ul>
+          </div>
+          <button type="button" data-select-plan="pro" class="select-plan-btn w-full py-2 rounded-xl border border-violet-300 text-xs font-semibold text-violet-700 hover:bg-violet-100/60 transition">Select Pro</button>
+        </div>
+
+        <!-- Ultra Plan -->
+        <div data-plan-card="ultra" class="plan-card rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-4 transition cursor-pointer">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-900">Ultra Plan</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">$29/mo</span>
+            </div>
+            <p class="text-xs text-slate-500">Maximum power for heavy builds, images &amp; music videos.</p>
+            <ul class="text-[11px] text-slate-600 space-y-1 pt-1">
+              <li>• Unlimited everything</li>
+              <li>• ZN 6.6 Pro &amp; Insane power</li>
+              <li>• Image &amp; Music Video studio</li>
+            </ul>
+          </div>
+          <button type="button" data-select-plan="ultra" class="select-plan-btn w-full py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Select Ultra</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <span id="selectedPlanSummary" class="text-xs font-medium text-slate-600">Selected: Pro Plan ($12/mo)</span>
+        <button id="buyPlanBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">Buy</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_META = {
+      "auto": {
+        label: "Auto",
+        minPlan: "free",
+        temp: 0.7,
+        maxTokens: 1024,
+        stylePrompt: "Adapt cleanly to the user's request with balanced clarity and helpfulness."
+      },
+      "zn-6.6": {
+        label: "ZN 6.6",
+        minPlan: "pro",
+        temp: 0.65,
+        maxTokens: 2048,
+        stylePrompt: "You are ZN 6.6, the Pro reasoning engine. Provide calm, nuanced, deeply structured, architectural clarity."
+      },
+      "zn-6.6-pro": {
+        label: "ZN 6.6 Pro",
+        minPlan: "ultra",
+        temp: 0.58,
+        maxTokens: 3072,
+        stylePrompt: "You are ZN 6.6 Pro, the Ultra flagship engine. Deliver maximum reasoning depth, precision, and comprehensive solutions."
+      },
+      "zn-6.2-pro": {
+        label: "ZN 6.2 Pro",
+        minPlan: "pro",
+        temp: 0.6,
+        maxTokens: 1800,
+        stylePrompt: "You are ZN 6.2 Pro. Prioritize precision, speed, and complete actionable solutions."
+      },
+      "zn-5.8-fast": {
+        label: "ZN 5.8 Fast",
+        minPlan: "pro",
+        temp: 0.8,
+        maxTokens: 1200,
+        stylePrompt: "You are ZN 5.8 Fast. Respond quickly, concisely, and directly."
+      }
+    };
+
+    const POWER_META = {
+      "low": { label: "Low", desc: "Quick & concise responses" },
+      "medium": { label: "Medium", desc: "Balanced depth & speed" },
+      "high": { label: "High", desc: "High reasoning & clarity" },
+      "ultra-high": { label: "Ultra High", desc: "Deep multi-step breakdown" },
+      "insane": { label: "Insane", desc: "Exhaustive detail & precision" }
+    };
+
+    const WORKSPACE_TOOLS = [
+      {
+        title: "Write Code",
+        desc: "Build clean components, scripts, or web apps.",
+        model: "zn-6.2-pro",
+        canvas: true,
+        prompt: "Build a clean, self-contained "
+      },
+      {
+        title: "Polish Writing",
+        desc: "Refine tone, clarity, and structure.",
+        model: "zn-6.6",
+        canvas: false,
+        prompt: "Improve and polish the clarity and tone of this text:\n\n"
+      },
+      {
+        title: "Quick Summary",
+        desc: "Distill long notes into key takeaways.",
+        model: "zn-5.8-fast",
+        canvas: false,
+        prompt: "Summarize the key points clearly:\n\n"
+      },
+      {
+        title: "Deep Analysis",
+        desc: "Compare trade-offs, edge cases, and architecture.",
+        model: "zn-6.6",
+        canvas: true,
+        prompt: "Provide a detailed analysis of "
+      }
+    ];
+
+    const FREE_MSG_LIMIT = 10;
+    const PLAN_RANK = { "free": 0, "pro": 1, "ultra": 2 };
+    const POWER_MIN_PLAN = {
+      "low": "free",
+      "medium": "free",
+      "high": "free",
+      "ultra-high": "ultra",
+      "insane": "ultra"
+    };
+    const PLAN_META = {
+      "free": { label: "Free", priceText: "$0", unlimited: false },
+      "pro": { label: "Pro", priceText: "$12/mo", unlimited: true },
+      "ultra": { label: "Ultra", priceText: "$29/mo", unlimited: true }
+    };
+
+    const state = {
+      isGenerating: false,
+      model: "auto",
+      powerLevel: "high",
+      plan: "free",
+      candidatePlan: "pro",
+      sentCount: 0,
+      activeMode: null, // null | 'canvas' | 'master-code' | 'image' | 'music'
+      attachedImage: null,
+      activeDrawer: null,
+      activeSessionId: null,
+      sessions: [],
+      memories: [],
+      chatHistory: [],
+      activeAudioCtx: null,
+      activeVideoInterval: null,
+      activeRafId: null
+    };
+
+    const STORAGE_KEY = "zixo_ai_sessions_v1";
+    const SUB_STORAGE_KEY = "zixo_ai_subscription_v1";
+    const MEMORY_STORAGE_KEY = "zixo_ai_memories_v1";
+
+    const messagesContainerEl = document.getElementById("messagesContainer");
+    const welcomeBlockEl = document.getElementById("welcomeBlock");
+    const chatFormEl = document.getElementById("chatForm");
+    const userInputEl = document.getElementById("userInput");
+    const sendBtnEl = document.getElementById("sendBtn");
+    const composerGlowWrapperEl = document.getElementById("composerGlowWrapper");
+    const composerModeSelectEl = document.getElementById("composerModeSelect");
+    const headerModelBadgeEl = document.getElementById("headerModelBadge");
+    const planStatusBadgeEl = document.getElementById("planStatusBadge");
+    const liveClockBadgeEl = document.getElementById("liveClockBadge");
+    const headerUpgradeBtnEl = document.getElementById("headerUpgradeBtn");
+    const limitReachedBarEl = document.getElementById("limitReachedBar");
+    const limitUpgradeBtnEl = document.getElementById("limitUpgradeBtn");
+    const statusHintEl = document.getElementById("statusHint");
+    const charCountEl = document.getElementById("charCount");
+    const notificationBannerEl = document.getElementById("notificationBanner");
+    const attachBtnEl = document.getElementById("attachBtn");
+    const plusMenuPopoverEl = document.getElementById("plusMenuPopover");
+    const imageFileInputEl = document.getElementById("imageFileInput");
+    const attachedPreviewEl = document.getElementById("attachedPreview");
+    const attachedImgEl = document.getElementById("attachedImgEl");
+    const attachedFileNameEl = document.getElementById("attachedFileName");
+    const removeAttachBtnEl = document.getElementById("removeAttachBtn");
+    const activeModePillEl = document.getElementById("activeModePill");
+    const activeModePillTextEl = document.getElementById("activeModePillText");
+    const composerPowerMenuEl = document.getElementById("composerPowerMenu");
+    const composerPowerListEl = document.getElementById("composerPowerList");
+    const composerModelWrapEl = document.getElementById("composerModelWrap");
+    const composerModelSelectorBoxEl = document.getElementById("composerModelSelectorBox");
+    const micBtnEl = document.getElementById("micBtn");
+    const settingsToggleBtnEl = document.getElementById("settingsToggleBtn");
+    const powerPopoverEl = document.getElementById("powerPopover");
+    const settingsPowerListEl = document.getElementById("settingsPowerList");
+    const railNewChatBtnEl = document.getElementById("railNewChatBtn");
+    const railSearchBtnEl = document.getElementById("railSearchBtn");
+    const railAppsBtnEl = document.getElementById("railAppsBtn");
+    const railHistoryBtnEl = document.getElementById("railHistoryBtn");
+    const railMemoryBtnEl = document.getElementById("railMemoryBtn");
+    const railDrawerEl = document.getElementById("railDrawer");
+    const railDrawerTitleEl = document.getElementById("railDrawerTitle");
+    const railDrawerBodyEl = document.getElementById("railDrawerBody");
+    const closeDrawerBtnEl = document.getElementById("closeDrawerBtn");
+    const subscriptionModalEl = document.getElementById("subscriptionModal");
+    const closeSubscriptionModalBtnEl = document.getElementById("closeSubscriptionModalBtn");
+    const selectedPlanSummaryEl = document.getElementById("selectedPlanSummary");
+    const buyPlanBtnEl = document.getElementById("buyPlanBtn");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function loadSubscription() {
+      try {
+        const raw = localStorage.getItem(SUB_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && PLAN_META[parsed.plan]) {
+          state.plan = parsed.plan;
+        }
+        if (typeof parsed?.sentCount === "number" && !Number.isNaN(parsed.sentCount)) {
+          state.sentCount = Math.max(0, Math.floor(parsed.sentCount));
+        }
+      } catch {}
+    }
+
+    function persistSubscription() {
+      try {
+        localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify({
+          plan: state.plan,
+          sentCount: state.sentCount
+        }));
+      } catch {}
+    }
+
+    function loadMemories() {
+      try {
+        const raw = localStorage.getItem(MEMORY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.memories = parsed.filter(Boolean);
+        }
+      } catch {}
+    }
+
+    function persistMemories() {
+      try {
+        localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(state.memories));
+      } catch {}
+    }
+
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.sessions = parsed.filter(s => s && typeof s.id === "string");
+        }
+      } catch {}
+    }
+
+    function persistSessions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions.slice(0, 40)));
+      } catch {}
+    }
+
+    function saveCurrentSession() {
+      if (!Array.isArray(state.chatHistory) || state.chatHistory.length === 0) return;
+      const firstUser = state.chatHistory.find(m => m.role === "user");
+      const titleText = firstUser
+        ? (firstUser.text || "Image Chat").replace(/\s+/g, " ").trim().slice(0, 42)
+        : "Conversation";
+      const now = Date.now();
+      if (!state.activeSessionId) {
+        state.activeSessionId = "session_" + now + "_" + Math.random().toString(36).slice(2, 6);
+      }
+      const existingIdx = state.sessions.findIndex(s => s.id === state.activeSessionId);
+      const record = {
+        id: state.activeSessionId,
+        title: titleText || "Conversation",
+        updatedAt: now,
+        messages: state.chatHistory.slice(-40)
+      };
+      if (existingIdx >= 0) {
+        state.sessions[existingIdx] = record;
+      } else {
+        state.sessions.unshift(record);
+      }
+      persistSessions();
+    }
+
+    function stopActiveMusicVideo() {
+      if (state.activeVideoInterval) {
+        clearInterval(state.activeVideoInterval);
+        state.activeVideoInterval = null;
+      }
+      if (state.activeRafId) {
+        cancelAnimationFrame(state.activeRafId);
+        state.activeRafId = null;
+      }
+      if (state.activeAudioCtx) {
+        try { state.activeAudioCtx.close(); } catch {}
+        state.activeAudioCtx = null;
+      }
+    }
+
+    function startNewChat() {
+      stopActiveMusicVideo();
+      saveCurrentSession();
+      state.activeSessionId = null;
+      state.chatHistory = [];
+      messagesContainerEl.innerHTML = `<div id="welcomeBlock" class="text-center py-20 select-none"><p class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800">I'm Zixo Ai. What can i help you?</p></div>`;
+      userInputEl.value = "";
+      syncComposerState();
+    }
+
+    function loadSessionById(sessionId) {
+      const target = state.sessions.find(s => s.id === sessionId);
+      if (!target) return;
+      stopActiveMusicVideo();
+      saveCurrentSession();
+      state.activeSessionId = target.id;
+      state.chatHistory = Array.isArray(target.messages) ? target.messages.slice() : [];
+      messagesContainerEl.innerHTML = "";
+      for (const msg of state.chatHistory) {
+        appendMessageBubble(msg.role, msg.text || "", msg.imageDataUrl || null, false);
+      }
+      if (!state.chatHistory.length) {
+        startNewChat();
+      }
+      scrollToBottom();
+    }
+
+    function isLimitReached() {
+      const meta = PLAN_META[state.plan] || PLAN_META.free;
+      if (meta.unlimited) return false;
+      return state.sentCount >= FREE_MSG_LIMIT;
+    }
+
+    function showNotification(msg, isError = true) {
+      if (!notificationBannerEl) return;
+      notificationBannerEl.textContent = msg;
+      notificationBannerEl.className = isError
+        ? "text-xs px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 max-w-[260px] truncate"
+        : "text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 max-w-[260px] truncate";
+      notificationBannerEl.classList.remove("hidden");
+      clearTimeout(showNotification._timer);
+      showNotification._timer = setTimeout(hideNotification, 4200);
+    }
+
+    function hideNotification() {
+      if (!notificationBannerEl) return;
+      notificationBannerEl.classList.add("hidden");
+      notificationBannerEl.textContent = "";
+    }
+
+    function openSubscriptionModal(defaultPlan = null) {
+      state.candidatePlan = defaultPlan && PLAN_META[defaultPlan]
+        ? defaultPlan
+        : (state.plan === "free" ? "pro" : state.plan);
+      renderSubscriptionModal();
+      subscriptionModalEl?.classList.remove("hidden");
+    }
+
+    function closeSubscriptionModal() {
+      subscriptionModalEl?.classList.add("hidden");
+    }
+
+    function renderSubscriptionModal() {
+      const cards = document.querySelectorAll(".plan-card");
+      cards.forEach(card => {
+        const p = card.getAttribute("data-plan-card");
+        const isSelected = p === state.candidatePlan;
+        card.classList.toggle("border-2", isSelected);
+        card.classList.toggle("border-violet-600", isSelected);
+        card.classList.toggle("bg-violet-50/30", isSelected);
+        card.classList.toggle("border", !isSelected);
+        card.classList.toggle("border-slate-200", !isSelected);
+      });
+      const meta = PLAN_META[state.candidatePlan] || PLAN_META.pro;
+      if (selectedPlanSummaryEl) {
+        const currentTag = state.plan === state.candidatePlan ? " (Active)" : "";
+        selectedPlanSummaryEl.textContent = `Selected: ${meta.label} Plan (${meta.priceText})${currentTag}`;
+      }
+      if (buyPlanBtnEl) {
+        buyPlanBtnEl.textContent = state.plan === state.candidatePlan ? "Active Plan" : `Buy ${meta.label}`;
+      }
+    }
+
+    function canUseModel(modelKey) {
+      const m = MODEL_META[modelKey] || MODEL_META.auto;
+      return (PLAN_RANK[state.plan] || 0) >= (PLAN_RANK[m.minPlan] || 0);
+    }
+
+    function canUsePower(powerKey) {
+      const minPlan = POWER_MIN_PLAN[powerKey] || "free";
+      return (PLAN_RANK[state.plan] || 0) >= (PLAN_RANK[minPlan] || 0);
+    }
+
+    function syncPlanBadges() {
+      const planMeta = PLAN_META[state.plan] || PLAN_META.free;
+      if (planStatusBadgeEl) {
+        planStatusBadgeEl.textContent = planMeta.unlimited
+          ? `${planMeta.label} · Unlimited`
+          : `${planMeta.label} · ${Math.min(state.sentCount, FREE_MSG_LIMIT)}/${FREE_MSG_LIMIT}`;
+      }
+      const reached = isLimitReached();
+      if (limitReachedBarEl) {
+        limitReachedBarEl.classList.toggle("hidden", !reached);
+      }
+      if (headerUpgradeBtnEl) {
+        headerUpgradeBtnEl.textContent = state.plan === "ultra" ? "Plans" : "Upgrade";
+      }
+    }
+
+    function syncModelAndPowerUI() {
+      if (composerModeSelectEl) {
+        Array.from(composerModeSelectEl.options).forEach(opt => {
+          const key = opt.value;
+          const unlocked = canUseModel(key);
+          const baseLabel = MODEL_META[key]?.label || opt.textContent;
+          const planTag = key === "auto" ? "" : ` (${PLAN_META[MODEL_META[key]?.minPlan || "pro"].label})`;
+          opt.textContent = unlocked ? `${baseLabel}${planTag}` : `${baseLabel}${planTag} · Buy Plan`;
+        });
+        if (!canUseModel(state.model)) {
+          state.model = "auto";
+        }
+        composerModeSelectEl.value = state.model;
+      }
+      const mMeta = MODEL_META[state.model] || MODEL_META.auto;
+      const pMeta = POWER_META[state.powerLevel] || POWER_META.high;
+      if (headerModelBadgeEl) {
+        headerModelBadgeEl.textContent = `${mMeta.label} · ${pMeta.label}`;
+      }
+      if (statusHintEl) {
+        const modeLabel = state.activeMode ? ` · ${state.activeMode.toUpperCase()} mode` : "";
+        statusHintEl.textContent = `${mMeta.label} · ${pMeta.label} reasoning${modeLabel}`;
+      }
+
+      const renderPowerItems = (container) => {
+        if (!container) return;
+        container.innerHTML = Object.entries(POWER_META).map(([key, item]) => {
+          const unlocked = canUsePower(key);
+          const active = state.powerLevel === key;
+          const reqLabel = !unlocked ? ` · ${PLAN_META[POWER_MIN_PLAN[key]].label}` : "";
+          return `
+            <button type="button" data-power-key="${key}"
+              class="power-option-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between transition ${
+                active
+                  ? "bg-violet-50 text-violet-700 font-semibold"
+                  : unlocked
+                    ? "hover:bg-slate-100 text-slate-700"
+                    : "text-slate-400 hover:bg-slate-50"
+              }">
+              <span>${escapeHtml(item.label)}${reqLabel}</span>
+              ${active ? '<span class="text-[10px]">●</span>' : ""}
+            </button>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".power-option-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-power-key");
+            if (!key || !POWER_META[key]) return;
+            if (!canUsePower(key)) {
+              const reqPlan = POWER_MIN_PLAN[key];
+              showNotification(`${POWER_META[key].label} requires ${PLAN_META[reqPlan].label} plan.`);
+              openSubscriptionModal(reqPlan);
+              return;
+            }
+            state.powerLevel = key;
+            syncModelAndPowerUI();
+            composerPowerMenuEl?.classList.add("hidden");
+            powerPopoverEl?.classList.add("hidden");
+          });
+        });
+      };
+
+      renderPowerItems(composerPowerListEl);
+      renderPowerItems(settingsPowerListEl);
+    }
+
+    function syncActiveModePill() {
+      const labels = {
+        "canvas": "Canvas Mode",
+        "master-code": "Master Code",
+        "image": "Create Image",
+        "music": "Create Music"
+      };
+      if (state.activeMode && labels[state.activeMode]) {
+        activeModePillTextEl.textContent = labels[state.activeMode];
+        activeModePillEl.classList.remove("hidden");
+      } else {
+        activeModePillEl.classList.add("hidden");
+      }
+      syncModelAndPowerUI();
+    }
+
+    function syncComposerState() {
+      const text = userInputEl.value || "";
+      if (charCountEl) {
+        charCountEl.textContent = `${text.length} chars`;
+      }
+      userInputEl.style.height = "auto";
+      userInputEl.style.height = Math.min(userInputEl.scrollHeight, 160) + "px";
+
+      const hasContent = Boolean(text.trim() || state.attachedImage);
+      const canSend = hasContent && !state.isGenerating;
+      sendBtnEl.disabled = !canSend;
+      if (canSend) {
+        sendBtnEl.className = "w-8 h-8 rounded-full flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer";
+      } else {
+        sendBtnEl.className = "w-8 h-8 rounded-full flex items-center justify-center bg-slate-200 text-slate-400 transition disabled:cursor-not-allowed";
+      }
+
+      if (composerGlowWrapperEl) {
+        composerGlowWrapperEl.classList.toggle("is-glowing", Boolean(state.activeMode || state.attachedImage));
+      }
+    }
+
+    function scrollToBottom() {
+      messagesContainerEl.scrollTop = messagesContainerEl.scrollHeight;
+    }
+
+    function formatInlineMarkdown(escaped) {
+      return escaped
+        .replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 text-violet-700 text-[12.5px] font-mono">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/\n/g, "<br>");
+    }
+
+    function renderFormattedMessageHtml(rawText) {
+      const text = String(rawText || "");
+      const codeFenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+      let html = "";
+      let lastIndex = 0;
+      let match;
+
+      while ((match = codeFenceRegex.exec(text)) !== null) {
+        const before = text.slice(lastIndex, match.index);
+        if (before) {
+          html += formatInlineMarkdown(escapeHtml(before));
+        }
+        const lang = (match[1] || "code").trim();
+        const codeContent = match[2].replace(/\n$/, "");
+        html += `
+          <div class="my-3 rounded-2xl border border-slate-200 bg-slate-950 text-slate-100 overflow-hidden shadow-xs">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-[11px] text-slate-300">
+              <span class="font-mono font-medium uppercase tracking-wide text-slate-400">${escapeHtml(lang)}</span>
+              <button type="button" class="copy-code-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium transition cursor-pointer">Copy</button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto custom-scrollbar text-xs font-mono leading-relaxed text-slate-100"><code>${escapeHtml(codeContent)}</code></pre>
+          </div>
+        `;
+        lastIndex = match.index + match[0].length;
+      }
+
+      const remaining = text.slice(lastIndex);
+      if (remaining) {
+        html += formatInlineMarkdown(escapeHtml(remaining));
+      }
+      return html || formatInlineMarkdown(escapeHtml(text));
+    }
+
+    function bindCopyButtons(containerEl) {
+      containerEl.querySelectorAll(".copy-code-btn").forEach(btn => {
+        if (btn.dataset.copyBound === "1") return;
+        btn.dataset.copyBound = "1";
+        btn.addEventListener("click", () => {
+          const preCode = btn.closest(".my-3")?.querySelector("pre code")?.textContent || "";
+          const temp = document.createElement("textarea");
+          temp.value = preCode;
+          document.body.appendChild(temp);
+          temp.select();
+          try { document.execCommand("copy"); } catch {}
+          document.body.removeChild(temp);
+          const prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        });
+      });
+    }
+
+    function animateAssistantText(contentEl, fullText, shouldScroll = true) {
+      const text = String(fullText || "");
+      if (!text) {
+        contentEl.innerHTML = "";
+        return Promise.resolve();
+      }
+      // Split into tokens preserving spaces, newlines, and code fences so code blocks stay intact
+      const tokens = text.match(/```[\s\S]*?```|\S+\s*|\n+/g) || [text];
+      if (tokens.length <= 1) {
+        contentEl.innerHTML = renderFormattedMessageHtml(text);
+        bindCopyButtons(contentEl);
+        if (shouldScroll) scrollToBottom();
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve) => {
+        let idx = 0;
+        let current = "";
+        const stepDelay = tokens.length > 140 ? 12 : tokens.length > 60 ? 20 : 28;
+
+        const tick = () => {
+          const chunkSize = tokens.length > 180 ? 3 : tokens.length > 90 ? 2 : 1;
+          current += tokens.slice(idx, idx + chunkSize).join("");
+          idx += chunkSize;
+          contentEl.innerHTML = renderFormattedMessageHtml(current);
+          bindCopyButtons(contentEl);
+          if (shouldScroll) scrollToBottom();
+
+          if (idx < tokens.length) {
+            setTimeout(tick, stepDelay);
+          } else {
+            contentEl.innerHTML = renderFormattedMessageHtml(text);
+            bindCopyButtons(contentEl);
+            if (shouldScroll) scrollToBottom();
+            resolve();
+          }
+        };
+
+        tick();
+      });
+    }
+
+    function appendMessageBubble(role, text, imageDataUrl = null, shouldScroll = true, animate = false) {
+      if (welcomeBlockEl && !welcomeBlockEl.classList.contains("hidden")) {
+        welcomeBlockEl.classList.add("hidden");
+      }
+
+      const row = document.createElement("div");
+      if (role === "user") {
+        row.className = "flex justify-end";
+        row.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] rounded-3xl rounded-br-md bg-slate-900 text-white px-4 py-3 text-sm shadow-xs space-y-2">
+            ${imageDataUrl ? `<img src="${imageDataUrl}" alt="Uploaded" class="max-h-52 rounded-2xl object-cover border border-white/15" />` : ""}
+            ${text ? `<div class="leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>` : ""}
+          </div>
+        `;
+      } else {
+        row.className = "flex justify-start";
+        row.innerHTML = `
+          <div class="max-w-[92%] sm:max-w-[85%] rounded-3xl rounded-bl-md bg-white border border-slate-200/80 text-slate-800 px-4 py-3.5 text-sm shadow-2xs space-y-1">
+            <div class="assistant-content leading-relaxed">${animate ? "" : renderFormattedMessageHtml(text)}</div>
+          </div>
+        `;
+        const contentEl = row.querySelector(".assistant-content");
+        if (animate && contentEl) {
+          row.animationPromise = animateAssistantText(contentEl, text, shouldScroll);
+        } else if (contentEl) {
+          bindCopyButtons(contentEl);
+        }
+      }
+
+      messagesContainerEl.appendChild(row);
+      if (shouldScroll) scrollToBottom();
+      return row;
+    }
+
+    function appendTypingIndicator() {
+      if (welcomeBlockEl && !welcomeBlockEl.classList.contains("hidden")) {
+        welcomeBlockEl.classList.add("hidden");
+      }
+      const row = document.createElement("div");
+      row.id = "typingIndicatorRow";
+      row.className = "flex justify-start";
+      row.innerHTML = `
+        <div class="rounded-3xl rounded-bl-md bg-white border border-slate-200/80 px-4 py-3.5 flex items-center gap-1.5 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-violet-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-pink-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-sky-500 typing-dot"></span>
+        </div>
+      `;
+      messagesContainerEl.appendChild(row);
+      scrollToBottom();
+      return row;
+    }
+
+    function maybeAutoSaveMemoryFromText(userText) {
+      const match = String(userText || "").trim().match(/^(?:remember|save(?:\s+this)?(?:\s+info)?)\s*[:\-]?\s+(.+)$/i);
+      if (!match) return false;
+      const note = match[1].trim();
+      if (!note) return false;
+      const exists = state.memories.some(m => (typeof m === "string" ? m : m.text) === note);
+      if (!exists) {
+        state.memories.unshift({ id: Date.now(), text: note });
+        persistMemories();
+        if (state.activeDrawer === "memory") {
+          renderMemoryDrawer();
+        }
+      }
+      return true;
+    }
+
+    function buildSystemPrompt() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const modelInfo = MODEL_META[state.model] || MODEL_META.auto;
+      const powerInfo = POWER_META[state.powerLevel] || POWER_META.high;
+
+      const memoryBlock = state.memories.length
+        ? "Saved user memories:\n" + state.memories.map(m => `- ${typeof m === "string" ? m : m.text}`).join("\n")
+        : "";
+
+      let modeInstruction = "";
+      if (state.activeMode === "master-code") {
+        modeInstruction = "Active Mode: Master Code. Provide production-ready, well-structured, runnable code with clear architecture, error handling, and edge-case notes.";
+      } else if (state.activeMode === "canvas") {
+        modeInstruction = "Active Mode: Canvas. Present clean, structured, easy-to-edit drafts or interactive code.";
+      } else if (state.activeMode === "image") {
+        modeInstruction = "Active Mode: Create Image. Provide vivid visual prompt details, composition, lighting, and styling guidance.";
+      } else if (state.activeMode === "music") {
+        modeInstruction = "Active Mode: Create Music. Provide song structure, lyrics/chords/arrangement ideas, and tempo/mood direction.";
+      }
+
+      return [
+        "You are Zixo Ai, a helpful, clear, and accurate AI assistant.",
+        `Current real-time date and time: ${dateStr}, ${timeStr} (Local / Asia-Dhaka).`,
+        "User location context: West Uttara, Dhaka, Bangladesh.",
+        modelInfo.stylePrompt,
+        `Reasoning power setting: ${powerInfo.label} (${powerInfo.desc}).`,
+        modeInstruction,
+        "Use emojis occasionally in normal conversational chat to keep replies warm, while always writing full words/sentences alongside any emoji (never reply with only an emoji).",
+        "Be honest and do not fabricate unverified real-time facts.",
+        memoryBlock
+      ].filter(Boolean).join("\n\n");
+    }
+
+    async function callGeminiText(promptText, imageDataUrl = null) {
+      const contents = [];
+      for (const item of state.chatHistory.slice(-10)) {
+        if (!item || !item.text) continue;
+        contents.push({
+          role: item.role === "assistant" ? "model" : "user",
+          parts: [{ text: item.text }]
+        });
+      }
+
+      const currentParts = [];
+      if (imageDataUrl && imageDataUrl.includes(",")) {
+        const [header, base64Data] = imageDataUrl.split(",");
+        const mimeMatch = header.match(/data:([^;]+);base64/);
+        if (base64Data && mimeMatch) {
+          currentParts.push({
+            inlineData: {
+              mimeType: mimeMatch[1],
+              data: base64Data
+            }
+          });
+        }
+      }
+      currentParts.push({ text: promptText || "Please analyze the attached image." });
+      contents.push({ role: "user", parts: currentParts });
+
+      const modelInfo = MODEL_META[state.model] || MODEL_META.auto;
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+
+      const body = {
+        systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+        contents,
+        generationConfig: {
+          temperature: modelInfo.temp,
+          maxOutputTokens: modelInfo.maxTokens
+        }
+      };
+
+      const delays = [600, 1200, 2400];
+      let lastErr = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(`API error (${res.status}): ${errText || res.statusText}`);
+          }
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("")
+            .trim();
+          if (!candidateText) {
+            throw new Error("Empty response from model.");
+          }
+          return candidateText;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastErr || new Error("Failed to get response.");
+    }
+
+    async function handleSendMessage(e) {
+      if (e) e.preventDefault();
+      if (state.isGenerating) return;
+
+      if (isLimitReached()) {
+        syncPlanBadges();
+        openSubscriptionModal("pro");
+        return;
+      }
+
+      const rawText = (userInputEl.value || "").trim();
+      const attachedImg = state.attachedImage;
+      if (!rawText && !attachedImg) return;
+
+      hideNotification();
+      state.isGenerating = true;
+      userInputEl.value = "";
+      state.attachedImage = null;
+      attachedImgEl.src = "";
+      attachedFileNameEl.textContent = "";
+      attachedPreviewEl.classList.add("hidden");
+      imageFileInputEl.value = "";
+      syncComposerState();
+
+      appendMessageBubble("user", rawText, attachedImg);
+      state.chatHistory.push({
+        role: "user",
+        text: rawText || "[Attached Image]",
+        imageDataUrl: attachedImg || null
+      });
+
+      const savedAsMemory = maybeAutoSaveMemoryFromText(rawText);
+
+      const typingRow = appendTypingIndicator();
+      try {
+        const replyText = await callGeminiText(
+          savedAsMemory ? `${rawText}\n\n(Note: This has been saved to memory.)` : rawText,
+          attachedImg
+        );
+        typingRow.remove();
+        const assistantRow = appendMessageBubble("assistant", replyText, null, true, true);
+        if (assistantRow?.animationPromise) {
+          await assistantRow.animationPromise;
+        }
+        state.chatHistory.push({ role: "assistant", text: replyText });
+
+        const meta = PLAN_META[state.plan] || PLAN_META.free;
+        if (!meta.unlimited) {
+          state.sentCount += 1;
+          persistSubscription();
+          syncPlanBadges();
+        }
+        saveCurrentSession();
+      } catch (err) {
+        typingRow.remove();
+        const fallbackMsg = `Sorry, I couldn't complete that request right now (${err?.message || "network error"}). Please try again.`;
+        appendMessageBubble("assistant", fallbackMsg);
+        showNotification(err?.message || "Request failed");
+      } finally {
+        state.isGenerating = false;
+        syncComposerState();
+      }
+    }
+
+    function closeDrawer() {
+      state.activeDrawer = null;
+      railDrawerEl.classList.add("hidden");
+      [railSearchBtnEl, railAppsBtnEl, railHistoryBtnEl, railMemoryBtnEl].forEach(btn => {
+        btn?.classList.remove("bg-violet-50", "text-violet-700");
+      });
+    }
+
+    function renderMemoryDrawer() {
+      const items = Array.isArray(state.memories) ? state.memories : [];
+      railDrawerBodyEl.innerHTML = `
+        <p class="text-xs text-slate-500">Save facts or preferences for Zixo Ai to remember.</p>
+        <div class="flex gap-1.5">
+          <input id="memoryNoteInput" type="text" placeholder="e.g., My name is..."
+            class="flex-1 min-w-0 text-xs px-2.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-violet-500" />
+          <button id="saveMemoryNoteBtn" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition">Save</button>
+        </div>
+        <div id="memoryItemsList" class="space-y-1.5 pt-1">
+          ${items.length ? items.map((m, idx) => `
+            <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
+              <span class="break-words">${escapeHtml(typeof m === "string" ? m : (m.text || ""))}</span>
+              <button type="button" data-mem-idx="${idx}" class="delete-mem-btn text-slate-400 hover:text-rose-600 font-bold leading-none shrink-0">×</button>
+            </div>
+          `).join("") : `<p class="text-xs text-slate-400 py-4 text-center">No saved info yet.</p>`}
+        </div>
+      `;
+
+      const inputEl = document.getElementById("memoryNoteInput");
+      const saveBtn = document.getElementById("saveMemoryNoteBtn");
+      const addNote = () => {
+        const val = (inputEl?.value || "").trim();
+        if (!val) return;
+        state.memories.unshift({ id: Date.now(), text: val });
+        persistMemories();
+        renderMemoryDrawer();
+      };
+      saveBtn?.addEventListener("click", addNote);
+      inputEl?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addNote();
+        }
+      });
+      railDrawerBodyEl.querySelectorAll(".delete-mem-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-mem-idx"));
+          if (!Number.isNaN(idx) && idx >= 0 && idx < state.memories.length) {
+            state.memories.splice(idx, 1);
+            persistMemories();
+            renderMemoryDrawer();
+          }
+        });
+      });
+    }
+
+    function renderSearchDrawer() {
+      railDrawerBodyEl.innerHTML = `
+        <input id="drawerSearchInput" type="search" placeholder="Search saved chats..."
+          class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-violet-500" />
+        <div id="drawerSearchResults" class="space-y-1.5 pt-1"></div>
+      `;
+      const inputEl = document.getElementById("drawerSearchInput");
+      const resultsEl = document.getElementById("drawerSearchResults");
+      const paint = (q = "") => {
+        const term = q.trim().toLowerCase();
+        const matches = state.sessions.filter(s => {
+          if (!term) return true;
+          const inTitle = (s.title || "").toLowerCase().includes(term);
+          const inMsgs = (s.messages || []).some(m => (m.text || "").toLowerCase().includes(term));
+          return inTitle || inMsgs;
+        });
+        if (!matches.length) {
+          resultsEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No matching chats.</p>`;
+          return;
+        }
+        resultsEl.innerHTML = matches.map(s => `
+          <button type="button" data-session-id="${escapeHtml(s.id)}"
+            class="open-session-btn w-full text-left p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 transition">
+            <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title || "Conversation")}</div>
+            <div class="text-[11px] text-slate-400">${(s.messages || []).length} messages</div>
+          </button>
+        `).join("");
+        resultsEl.querySelectorAll(".open-session-btn").forEach(btn => {
+          btn.addEventListener("click", () => loadSessionById(btn.getAttribute("data-session-id")));
+        });
+      };
+      paint("");
+      inputEl?.addEventListener("input", () => paint(inputEl.value));
+    }
+
+    function renderAppsDrawer() {
+      railDrawerBodyEl.innerHTML = WORKSPACE_TOOLS.map((tool, i) => `
+        <button type="button" data-tool-idx="${i}"
+          class="workspace-tool-btn w-full text-left p-3 rounded-xl border border-slate-200/80 hover:border-violet-300 hover:bg-violet-50/30 transition space-y-1">
+          <div class="text-xs font-semibold text-slate-800">${escapeHtml(tool.title)}</div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(tool.desc)}</div>
+        </button>
+      `).join("");
+
+      railDrawerBodyEl.querySelectorAll(".workspace-tool-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tool = WORKSPACE_TOOLS[Number(btn.getAttribute("data-tool-idx"))];
+          if (!tool) return;
+          if (canUseModel(tool.model)) {
+            state.model = tool.model;
+          }
+          if (tool.canvas) {
+            state.activeMode = "canvas";
+          }
+          syncActiveModePill();
+          userInputEl.value = tool.prompt;
+          userInputEl.focus();
+          syncComposerState();
+          closeDrawer();
+        });
+      });
+    }
+
+    function renderHistoryDrawer() {
+      if (!state.sessions.length) {
+        railDrawerBodyEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No chat history yet.</p>`;
+        return;
+      }
+      railDrawerBodyEl.innerHTML = state.sessions.map(s => `
+        <button type="button" data-session-id="${escapeHtml(s.id)}"
+          class="open-session-btn w-full text-left p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 transition">
+          <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title || "Conversation")}</div>
+          <div class="text-[11px] text-slate-400">${new Date(s.updatedAt || Date.now()).toLocaleString()}</div>
+        </button>
+      `).join("");
+      railDrawerBodyEl.querySelectorAll(".open-session-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSessionById(btn.getAttribute("data-session-id")));
+      });
+    }
+
+    function toggleDrawer(type) {
+      if (state.activeDrawer === type) {
+        closeDrawer();
+        return;
+      }
+      closeDrawer();
+      state.activeDrawer = type;
+      railDrawerEl.classList.remove("hidden");
+
+      const btnMap = {
+        "search": [railSearchBtnEl, "Search Chats", renderSearchDrawer],
+        "apps": [railAppsBtnEl, "Workspace Tools", renderAppsDrawer],
+        "history": [railHistoryBtnEl, "History", renderHistoryDrawer],
+        "memory": [railMemoryBtnEl, "Saved Memory", renderMemoryDrawer]
+      };
+      const entry = btnMap[type];
+      if (!entry) return;
+      const [btn, title, renderer] = entry;
+      btn?.classList.add("bg-violet-50", "text-violet-700");
+      railDrawerTitleEl.textContent = title;
+      renderer();
+    }
+
+    function updateLiveClock() {
+      if (!liveClockBadgeEl) return;
+      const now = new Date();
+      liveClockBadgeEl.textContent = now.toLocaleString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function setupVoiceDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || !micBtnEl) {
+        micBtnEl?.addEventListener("click", () => {
+          showNotification("Voice dictation is not supported in this browser.");
+        });
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      let listening = false;
+
+      micBtnEl.addEventListener("click", () => {
+        if (listening) {
+          try { rec.stop(); } catch {}
+          return;
+        }
+        try {
+          rec.start();
+          listening = true;
+          micBtnEl.classList.add("bg-violet-100", "text-violet-700");
+        } catch {
+          showNotification("Could not start microphone.");
+        }
+      });
+
+      rec.addEventListener("result", (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          userInputEl.value = (userInputEl.value ? userInputEl.value + " " : "") + transcript;
+          syncComposerState();
+        }
+      });
+
+      const resetMic = () => {
+        listening = false;
+        micBtnEl.classList.remove("bg-violet-100", "text-violet-700");
+      };
+      rec.addEventListener("end", resetMic);
+      rec.addEventListener("error", resetMic);
+    }
+
+    function bindEvents() {
+      chatFormEl.addEventListener("submit", handleSendMessage);
+
+      userInputEl.addEventListener("input", syncComposerState);
+      userInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage(e);
+        }
+      });
+
+      attachBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        plusMenuPopoverEl.classList.toggle("hidden");
+      });
+
+      document.querySelectorAll(".plus-menu-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const action = item.getAttribute("data-action");
+          plusMenuPopoverEl.classList.add("hidden");
+          if (action === "upload-image") {
+            imageFileInputEl.click();
+            return;
+          }
+          if (action === "mode-master-code" && state.plan === "free") {
+            showNotification("Master Code requires Pro or Ultra plan.");
+            openSubscriptionModal("pro");
+            return;
+          }
+          const modeMap = {
+            "mode-canvas": "canvas",
+            "mode-master-code": "master-code",
+            "mode-image": "image",
+            "mode-music": "music"
+          };
+          const chosen = modeMap[action] || null;
+          state.activeMode = state.activeMode === chosen ? null : chosen;
+          syncActiveModePill();
+          syncComposerState();
+        });
+      });
+
+      activeModePillEl.addEventListener("click", () => {
+        state.activeMode = null;
+        syncActiveModePill();
+        syncComposerState();
+      });
+
+      imageFileInputEl.addEventListener("change", () => {
+        const file = imageFileInputEl.files && imageFileInputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.attachedImage = String(reader.result || "");
+          attachedImgEl.src = state.attachedImage;
+          attachedFileNameEl.textContent = file.name;
+          attachedPreviewEl.classList.remove("hidden");
+          syncComposerState();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      removeAttachBtnEl.addEventListener("click", () => {
+        state.attachedImage = null;
+        attachedImgEl.src = "";
+        attachedFileNameEl.textContent = "";
+        attachedPreviewEl.classList.add("hidden");
+        imageFileInputEl.value = "";
+        syncComposerState();
+      });
+
+      composerModeSelectEl.addEventListener("change", () => {
+        const selected = composerModeSelectEl.value;
+        if (!canUseModel(selected)) {
+          const reqPlan = (MODEL_META[selected] || MODEL_META.auto).minPlan;
+          composerModeSelectEl.value = state.model;
+          syncModelAndPowerUI();
+          showNotification(`${MODEL_META[selected].label} requires ${PLAN_META[reqPlan].label} plan.`);
+          openSubscriptionModal(reqPlan);
+          return;
+        }
+        state.model = selected;
+        syncModelAndPowerUI();
+      });
+
+      composerModeSelectEl.addEventListener("mousedown", (e) => {
+        const targetOption = e.target && e.target.tagName === "OPTION" ? e.target : null;
+        if (targetOption && !canUseModel(targetOption.value)) {
+          e.preventDefault();
+          const reqPlan = (MODEL_META[targetOption.value] || MODEL_META.auto).minPlan;
+          composerModeSelectEl.value = state.model;
+          showNotification(`${MODEL_META[targetOption.value].label} requires ${PLAN_META[reqPlan].label} plan.`);
+          openSubscriptionModal(reqPlan);
+        }
+      });
+
+      let hoverTimer = null;
+      composerModelWrapEl?.addEventListener("mouseenter", () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => {
+          composerPowerMenuEl?.classList.remove("hidden");
+        }, 2000);
+      });
+      composerModelWrapEl?.addEventListener("mouseleave", () => {
+        clearTimeout(hoverTimer);
+        composerPowerMenuEl?.classList.add("hidden");
+      });
+
+      settingsToggleBtnEl?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        powerPopoverEl?.classList.toggle("hidden");
+      });
+
+      closeDrawerBtnEl?.addEventListener("click", closeDrawer);
+      railNewChatBtnEl?.addEventListener("click", startNewChat);
+      railSearchBtnEl?.addEventListener("click", () => toggleDrawer("search"));
+      railAppsBtnEl?.addEventListener("click", () => toggleDrawer("apps"));
+      railHistoryBtnEl?.addEventListener("click", () => toggleDrawer("history"));
+      railMemoryBtnEl?.addEventListener("click", () => toggleDrawer("memory"));
+
+      headerUpgradeBtnEl?.addEventListener("click", () => openSubscriptionModal());
+      limitUpgradeBtnEl?.addEventListener("click", () => openSubscriptionModal("pro"));
+      closeSubscriptionModalBtnEl?.addEventListener("click", closeSubscriptionModal);
+
+      document.querySelectorAll(".select-plan-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const chosen = btn.getAttribute("data-select-plan");
+          if (chosen && PLAN_META[chosen]) {
+            state.candidatePlan = chosen;
+            renderSubscriptionModal();
+          }
+        });
+      });
+
+      document.querySelectorAll(".plan-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const chosen = card.getAttribute("data-plan-card");
+          if (chosen && PLAN_META[chosen]) {
+            state.candidatePlan = chosen;
+            renderSubscriptionModal();
+          }
+        });
+      });
+
+      buyPlanBtnEl?.addEventListener("click", () => {
+        if (!PLAN_META[state.candidatePlan]) return;
+        state.plan = state.candidatePlan;
+        persistSubscription();
+        syncPlanBadges();
+        syncModelAndPowerUI();
+        renderSubscriptionModal();
+        closeSubscriptionModal();
+        showNotification(`Switched to ${PLAN_META[state.plan].label} Plan.`, false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!attachBtnEl?.contains(e.target) && !plusMenuPopoverEl?.contains(e.target)) {
+          plusMenuPopoverEl?.classList.add("hidden");
+        }
+        if (!settingsToggleBtnEl?.contains(e.target) && !powerPopoverEl?.contains(e.target)) {
+          powerPopoverEl?.classList.add("hidden");
+        }
+        if (!composerModelWrapEl?.contains(e.target)) {
+          composerPowerMenuEl?.classList.add("hidden");
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        saveCurrentSession();
+        persistSubscription();
+        persistMemories();
+      });
+    }
+
+    function initApp() {
+      loadSubscription();
+      loadMemories();
+      loadSessions();
+
+      if (!canUseModel(state.model)) {
+        state.model = "auto";
+      }
+      if (!canUsePower(state.powerLevel)) {
+        state.powerLevel = "high";
+      }
+
+      syncPlanBadges();
+      syncModelAndPowerUI();
+      syncActiveModePill();
+      syncComposerState();
+      setupVoiceDictation();
+      bindEvents();
+      updateLiveClock();
+      setInterval(updateLiveClock, 30000);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
